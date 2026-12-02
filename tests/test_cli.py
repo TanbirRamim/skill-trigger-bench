@@ -150,9 +150,20 @@ class CliTests(SkillDirCase):
         with patch("skill_trigger_bench.cli.lint", return_value=([finding], stats)):
             code, out, _ = run(["lint", "--format", "markdown", str(self.root)])
         self.assertEqual(code, 0)
-        self.assertIn("1 skill | description budget: 42 / ~15000 chars | 0 errors, 1 warnings", out)
+        self.assertIn("1 skill | description budget: 42 / ~15000 chars | 0 errors, 1 warning", out)
         self.assertIn("| Level | Rule | Skill | Message |", out)
-        self.assertIn("| warning | trigger-overlap | csv-summary | message has \\| separator<br>and another line |", out)
+        self.assertIn(
+            "| warning | trigger-overlap | csv-summary | message has \\| separator<br>and another line |", out
+        )
+
+    def test_markdown_format_clean_run_has_no_empty_table(self):
+        self.make_skill("csv-summary", "csv-summary", GOOD)
+        stats = {"skills": 1, "description_chars": 42, "budget": 15000, "errors": 0, "warnings": 0}
+        with patch("skill_trigger_bench.cli.lint", return_value=([], stats)):
+            code, out, _ = run(["lint", "--format", "markdown", str(self.root)])
+        self.assertEqual(code, 0)
+        self.assertIn("No findings.", out)
+        self.assertNotIn("| Level |", out)
 
     def test_markdown_format_escapes_untrusted_markdown_and_html(self):
         self.make_skill("csv-summary", "csv-summary", GOOD)

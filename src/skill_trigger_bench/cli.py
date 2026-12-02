@@ -86,11 +86,15 @@ def cmd_lint(args) -> int:
         print(
             f"{stats['skills']} skill{'s' if stats['skills'] != 1 else ''} | description budget: "
             f"{stats['description_chars']} / ~{stats['budget']} chars | "
-            f"{stats['errors']} errors, {stats['warnings']} warnings"
+            f"{stats['errors']} error{'s' if stats['errors'] != 1 else ''}, "
+            f"{stats['warnings']} warning{'s' if stats['warnings'] != 1 else ''}"
         )
         print()
-        print("| Level | Rule | Skill | Message |")
-        print("| --- | --- | --- | --- |")
+        if not findings:
+            print("No findings.")
+        else:
+            print("| Level | Rule | Skill | Message |")
+            print("| --- | --- | --- | --- |")
         for f in findings:
             message = f"{f.message}\n{f.suggestion}" if args.suggest and f.suggestion else f.message
             cells = (f.severity, f.rule, f.skill, message)
@@ -155,7 +159,10 @@ def cmd_lint(args) -> int:
                 print(f"{'':30}{relpath(f.path)}")
         if findings:
             print()
-        print(f"{stats['errors']} errors, {stats['warnings']} warnings")
+        print(
+            f"{stats['errors']} error{'s' if stats['errors'] != 1 else ''}, "
+            f"{stats['warnings']} warning{'s' if stats['warnings'] != 1 else ''}"
+        )
     return EXIT_FAIL if failed else EXIT_OK
 
 
