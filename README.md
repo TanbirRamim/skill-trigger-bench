@@ -284,6 +284,7 @@ MIT
 - [@yesheng-oss](https://github.com/yesheng-oss): GitHub Action wrapper (#17)
 - [@chiragjangiir](https://github.com/chiragjangiir): the `description-filler-start` rule (#19), SARIF output (#21)
 - [@Shafaq-codes](https://github.com/Shafaq-codes): the `description-placeholder` rule (#35)
+- [@721189](https://github.com/721189): `stb lint --format markdown` (#37)
 
 ## Also by me
 
