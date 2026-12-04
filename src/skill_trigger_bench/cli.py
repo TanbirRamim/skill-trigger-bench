@@ -179,6 +179,25 @@ def _rate(v: str) -> float:
     return x
 
 
+def format_eval_markdown(report, min_trigger: float, max_false: float) -> str:
+    """Render an eval report as a Markdown summary line plus a per-prompt table."""
+    ok = report.passed(min_trigger, max_false)
+    lines = [
+        f"**{report.runner}** — trigger rate {_pct(report.trigger_rate)} "
+        f"(want >= {_pct(min_trigger)}), false-trigger rate {_pct(report.false_trigger_rate)} "
+        f"(want <= {_pct(max_false)}) — {'PASS' if ok else 'FAIL'}",
+        "",
+        "| prompt | expected | triggered | ok |",
+        "|---|---|---|---|",
+    ]
+    for r in report.results:
+        expected = "yes" if r.expected else "no"
+        triggered = "n/a" if r.triggered is None else ("yes" if r.triggered else "no")
+        row_ok = "n/a" if r.triggered is None else ("yes" if r.triggered == r.expected else "no")
+        lines.append(f"| {_markdown_cell(r.prompt)} | {expected} | {triggered} | {row_ok} |")
+    return "\n".join(lines)
+
+
 def cmd_eval(args) -> int:
     targets = find_skills(Path(args.skill))
     if len(targets) != 1:
@@ -251,6 +270,8 @@ def cmd_eval(args) -> int:
         d = report.to_dict()
         d.update(ok=ok, generated_prompts=prompts.generated, min_trigger=args.min_trigger, max_false=args.max_false)
         print(json.dumps(d, indent=2))
+    elif args.format == "markdown":
+        print(format_eval_markdown(report, args.min_trigger, args.max_false))
     else:
         print(f"\n{skill.name} via {report.runner}" + (" (generated prompts)" if prompts.generated else ""))
         print(f"trigger rate:       {_pct(report.trigger_rate)}  (want >= {_pct(args.min_trigger)})")
@@ -315,7 +336,7 @@ def build_parser() -> argparse.ArgumentParser:
     ep.add_argument("--timeout", type=int, default=180)
     ep.add_argument("--dry-run", action="store_true", help="print the prompts and exit")
     ep.add_argument("--html", help="write self-contained HTML report to PATH")
-    ep.add_argument("--format", choices=["text", "json"], default="text")
+    ep.add_argument("--format", choices=["text", "json", "markdown"], default="text")
     ep.set_defaults(func=cmd_eval)
     return p
 

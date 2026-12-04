@@ -137,6 +137,7 @@ stb eval path/to/my-skill --dry-run                    # print generated prompts
 stb eval path/to/my-skill --prompts prompts.yaml --model haiku
 stb eval path/to/my-skill --with path/to/other-skill   # install neighbours too, to test collisions
 stb eval path/to/my-skill --prompts prompts.yaml --html report.html # generate standalone HTML report
+stb eval path/to/my-skill --prompts prompts.yaml --format markdown # Markdown summary + table for PR comments
 ```
 
 How it works:
