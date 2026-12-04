@@ -16,6 +16,9 @@ NAME_MAX = 64
 DESCRIPTION_MAX = 1024
 COMPATIBILITY_MAX = 500
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+# Claude's skill docs reserve these words in a skill `name`; a name that uses one
+# as a hyphen-separated part (e.g. `claude-notes`) is rejected on upload.
+NAME_RESERVED_WORDS = frozenset({"claude", "anthropic"})
 # Claude Code only shows skill descriptions up to a character budget; skills past it
 # are silently left out. ~15k chars per https://blog.fsck.com/2025/12/17/claude-code-skills-not-triggering/
 DEFAULT_BUDGET = 15000
@@ -160,6 +163,17 @@ def _check_frontmatter(s: Skill) -> list[Finding]:
                     f"name does not match its folder '{s.dir.name}'",
                     p,
                     suggestion=_name_suggestion(name, s.dir.name),
+                )
+            )
+        reserved = next((part for part in name.split("-") if part in NAME_RESERVED_WORDS), None)
+        if reserved:
+            f.append(
+                Finding(
+                    "name-reserved-word",
+                    "warning",
+                    name,
+                    f"name contains the reserved word '{reserved}'",
+                    p,
                 )
             )
     if not isinstance(desc, str) or not desc.strip():
