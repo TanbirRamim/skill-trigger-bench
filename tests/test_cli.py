@@ -360,6 +360,8 @@ class EvalMarkdownTests(SkillDirCase):
         self.assertIn("trigger rate 50%", md)
         self.assertIn("false-trigger rate 50%", md)
         self.assertIn("FAIL", md)
+        self.assertIn("**csv-summary** via", md)
+        self.assertIn("| **no** |", md)
         self.assertIn("| prompt | expected | triggered | ok |", md)
         # header + separator + one row per prompt
         self.assertEqual(md.count("\n|"), 6)
@@ -371,3 +373,10 @@ class EvalMarkdownTests(SkillDirCase):
         self.assertNotIn("a | b\nc", md)
         self.assertIn("a \\| b", md)
         self.assertEqual(md.count("\n|"), 3)
+
+    def test_markdown_reports_failed_runs(self):
+        report = self.report(PromptSet(["a"], []), ["claude_trigger.jsonl"])
+        report.results[0].triggered = None
+        md = format_eval_markdown(report, 0.8, 0.2)
+        self.assertIn("1 run(s) failed", md)
+        self.assertIn("| a | yes | error | n/a |", md)

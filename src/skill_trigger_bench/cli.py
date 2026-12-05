@@ -183,17 +183,23 @@ def format_eval_markdown(report, min_trigger: float, max_false: float) -> str:
     """Render an eval report as a Markdown summary line plus a per-prompt table."""
     ok = report.passed(min_trigger, max_false)
     lines = [
-        f"**{report.runner}** — trigger rate {_pct(report.trigger_rate)} "
-        f"(want >= {_pct(min_trigger)}), false-trigger rate {_pct(report.false_trigger_rate)} "
-        f"(want <= {_pct(max_false)}) — {'PASS' if ok else 'FAIL'}",
-        "",
-        "| prompt | expected | triggered | ok |",
-        "|---|---|---|---|",
+        f"**{_markdown_cell(report.skill)}** via {report.runner}: {'PASS' if ok else 'FAIL'}, "
+        f"trigger rate {_pct(report.trigger_rate)} (want >= {_pct(min_trigger)}), "
+        f"false-trigger rate {_pct(report.false_trigger_rate)} (want <= {_pct(max_false)})",
     ]
+    # Same warnings as the text output, so a job summary doesn't hide them.
+    if report.errors:
+        lines.append(f"\n> {report.errors} run(s) failed and are not counted.")
+    if report.skill_not_loaded:
+        lines.append("\n> The agent did not list this skill as loaded; check its frontmatter.")
+    lines += ["", "| prompt | expected | triggered | ok |", "|---|---|---|---|"]
     for r in report.results:
         expected = "yes" if r.expected else "no"
-        triggered = "n/a" if r.triggered is None else ("yes" if r.triggered else "no")
-        row_ok = "n/a" if r.triggered is None else ("yes" if r.triggered == r.expected else "no")
+        if r.triggered is None:
+            triggered, row_ok = "error", "n/a"
+        else:
+            triggered = "yes" if r.triggered else "no"
+            row_ok = "yes" if r.triggered == r.expected else "**no**"
         lines.append(f"| {_markdown_cell(r.prompt)} | {expected} | {triggered} | {row_ok} |")
     return "\n".join(lines)
 
