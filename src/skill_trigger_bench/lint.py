@@ -165,8 +165,13 @@ def _check_frontmatter(s: Skill) -> list[Finding]:
                     suggestion=_name_suggestion(name, s.dir.name),
                 )
             )
-        reserved = next((part for part in name.split("-") if part in NAME_RESERVED_WORDS), None)
+        # Split on any non-alphanumeric run and compare case-insensitively, so
+        # `Claude-Notes` or `claude_notes` (already a name-format error) still get
+        # the more useful hint about the reserved word.
+        parts = [x for x in re.split(r"[^a-z0-9]+", name.lower()) if x]
+        reserved = next((x for x in parts if x in NAME_RESERVED_WORDS), None)
         if reserved:
+            kept = "-".join(x for x in parts if x not in NAME_RESERVED_WORDS)
             f.append(
                 Finding(
                     "name-reserved-word",
@@ -174,6 +179,7 @@ def _check_frontmatter(s: Skill) -> list[Finding]:
                     name,
                     f"name contains the reserved word '{reserved}'",
                     p,
+                    suggestion=_name_suggestion(name, kept) if kept else "",
                 )
             )
     if not isinstance(desc, str) or not desc.strip():

@@ -286,6 +286,7 @@ MIT
 - [@chiragjangiir](https://github.com/chiragjangiir): the `description-filler-start` rule (#19), SARIF output (#21)
 - [@Shafaq-codes](https://github.com/Shafaq-codes): the `description-placeholder` rule (#35)
 - [@721189](https://github.com/721189): `stb lint --format markdown` (#37)
+- [@attilayener](https://github.com/attilayener): the `name-reserved-word` rule (#40)
 
 ## Also by me
 
