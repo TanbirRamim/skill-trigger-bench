@@ -137,6 +137,7 @@ stb eval path/to/my-skill --dry-run                    # print generated prompts
 stb eval path/to/my-skill --prompts prompts.yaml --model haiku
 stb eval path/to/my-skill --with path/to/other-skill   # install neighbours too, to test collisions
 stb eval path/to/my-skill --prompts prompts.yaml --html report.html # generate standalone HTML report
+stb eval path/to/my-skill --prompts prompts.yaml --format markdown # Markdown summary + table for PR comments
 ```
 
 How it works:
@@ -286,7 +287,7 @@ MIT
 - [@chiragjangiir](https://github.com/chiragjangiir): the `description-filler-start` rule (#19), SARIF output (#21)
 - [@Shafaq-codes](https://github.com/Shafaq-codes): the `description-placeholder` rule (#35)
 - [@721189](https://github.com/721189): `stb lint --format markdown` (#37)
-- [@attilayener](https://github.com/attilayener): the `name-reserved-word` rule (#40)
+- [@attilayener](https://github.com/attilayener): the `name-reserved-word` rule (#40), `stb eval --format markdown` (#41)
 
 ## Also by me
 

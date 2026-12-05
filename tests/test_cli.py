@@ -3,10 +3,14 @@ import io
 import json
 from unittest.mock import patch
 
-from skill_trigger_bench.cli import main
+from skill_trigger_bench.cli import format_eval_markdown, main
+from skill_trigger_bench.evaluate import run_eval
 from skill_trigger_bench.lint import Finding
+from skill_trigger_bench.prompts import PromptSet
+from skill_trigger_bench.runners import ReplayRunner
+from skill_trigger_bench.skills import find_skills
 
-from .helpers import SkillDirCase
+from .helpers import SkillDirCase, fixture
 
 GOOD = "Summarize CSV files with column types. Use when the user asks what is in a CSV file."
 
@@ -339,3 +343,40 @@ class CliTests(SkillDirCase):
         d = self.make_skill("csv-summary", "csv-summary", GOOD)
         code, _, err = run(["eval", str(d), "-n", "5", "--max-prompts", "2", "--runner", "claude"])
         self.assertEqual(code, 2)
+
+
+class EvalMarkdownTests(SkillDirCase):
+    def report(self, prompts, transcripts):
+        skill = find_skills(self.make_skill("csv-summary", "csv-summary", GOOD))[0]
+        runner = ReplayRunner(transcripts=[fixture(t) for t in transcripts])
+        return run_eval(skill, [], prompts, runner)
+
+    def test_markdown_has_summary_and_table(self):
+        report = self.report(
+            PromptSet(["a", "b"], ["c", "d"]),
+            ["claude_trigger.jsonl", "claude_no_trigger.jsonl", "claude_no_trigger.jsonl", "claude_trigger.jsonl"],
+        )
+        md = format_eval_markdown(report, 0.8, 0.2)
+        self.assertIn("trigger rate 50%", md)
+        self.assertIn("false-trigger rate 50%", md)
+        self.assertIn("FAIL", md)
+        self.assertIn("**csv-summary** via", md)
+        self.assertIn("| **no** |", md)
+        self.assertIn("| prompt | expected | triggered | ok |", md)
+        # header + separator + one row per prompt
+        self.assertEqual(md.count("\n|"), 6)
+
+    def test_markdown_escapes_pipes_and_newlines(self):
+        report = self.report(PromptSet(["a | b\nc"], []), ["claude_trigger.jsonl"])
+        md = format_eval_markdown(report, 0.8, 0.2)
+        # The raw pipe and newline must not break the table row.
+        self.assertNotIn("a | b\nc", md)
+        self.assertIn("a \\| b", md)
+        self.assertEqual(md.count("\n|"), 3)
+
+    def test_markdown_reports_failed_runs(self):
+        report = self.report(PromptSet(["a"], []), ["claude_trigger.jsonl"])
+        report.results[0].triggered = None
+        md = format_eval_markdown(report, 0.8, 0.2)
+        self.assertIn("1 run(s) failed", md)
+        self.assertIn("| a | yes | error | n/a |", md)
