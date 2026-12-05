@@ -81,6 +81,7 @@ What it checks:
 | rule | what it means |
 |---|---|
 | `frontmatter`, `name-*`, `description-missing`, `description-length` | the [Agent Skills spec](https://agentskills.io/specification): name ≤ 64 chars, lowercase-hyphen, matches its folder; description present and ≤ 1024 chars |
+| `name-reserved-word` | the skill name uses a reserved word (`claude`, `anthropic`) as a hyphen-separated part, which is rejected on upload |
 | `description-no-when` | the description says what the skill does but never when to use it |
 | `description-point-of-view` | the description is written in first or second person instead of third |
 | `description-placeholder` | the description still contains placeholder text (`TODO`, `TBD`, `FIXME`, `XXX` in capitals, or lorem ipsum) |
@@ -285,6 +286,7 @@ MIT
 - [@chiragjangiir](https://github.com/chiragjangiir): the `description-filler-start` rule (#19), SARIF output (#21)
 - [@Shafaq-codes](https://github.com/Shafaq-codes): the `description-placeholder` rule (#35)
 - [@721189](https://github.com/721189): `stb lint --format markdown` (#37)
+- [@attilayener](https://github.com/attilayener): the `name-reserved-word` rule (#40)
 
 ## Also by me
 

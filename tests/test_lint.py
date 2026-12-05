@@ -47,6 +47,29 @@ class LintTests(SkillDirCase):
         self.make_skill("a--b", "a--b", GOOD)
         self.assertIn("name-format", rules(self.run_lint()[0]))
 
+    def test_name_reserved_word_is_warning(self):
+        self.make_skill("claude-helper", "claude-helper", GOOD)
+        f = [x for x in self.run_lint()[0] if x.rule == "name-reserved-word"]
+        self.assertEqual(len(f), 1)
+        self.assertEqual(f[0].severity, "warning")
+
+    def test_name_reserved_word_near_miss(self):
+        # `claudette` is not the reserved word `claude`, so it must not fire.
+        self.make_skill("claudette", "claudette", GOOD)
+        self.assertNotIn("name-reserved-word", rules(self.run_lint()[0]))
+
+    def test_name_reserved_word_ignores_case_and_suggests(self):
+        self.make_skill("Anthropic-PDF-Tools", "Anthropic-PDF-Tools", GOOD)
+        f = [x for x in self.run_lint()[0] if x.rule == "name-reserved-word"]
+        self.assertEqual(len(f), 1)
+        self.assertIn("'anthropic'", f[0].message)
+        self.assertIn('+ name: "pdf-tools"', f[0].suggestion)
+
+    def test_name_only_reserved_word_has_no_suggestion(self):
+        self.make_skill("claude", "claude", GOOD)
+        f = [x for x in self.run_lint()[0] if x.rule == "name-reserved-word"]
+        self.assertEqual(f[0].suggestion, "")
+
     def test_name_dir_mismatch_is_warning(self):
         self.make_skill("folder", "other-name", GOOD)
         f = [x for x in self.run_lint()[0] if x.rule == "name-dir-mismatch"]
