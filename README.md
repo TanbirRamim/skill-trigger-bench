@@ -90,7 +90,7 @@ What it checks:
 | `trigger-overlap` | two descriptions are similar enough (TF-IDF cosine ≥ 0.35, `--overlap`) that they'll fight over prompts; the shared terms are listed |
 | `duplicate-name` | the same skill name installed twice, e.g. from two plugins |
 | `body-too-long` | SKILL.md body over 500 lines |
-| `body-empty` | SKILL.md body has no instructions (only blank lines or headings) |
+| `body-empty` | SKILL.md body has no instructions (only blank lines, headings or HTML comments) |
 | `missing-reference` | a linked file doesn't exist (error), or a bare path like `references/x.md` exists in no installed skill (warning) |
 
 Here's a real run on my machine, against the public skill packs I have installed
@@ -289,6 +289,7 @@ MIT
 - [@Shafaq-codes](https://github.com/Shafaq-codes): the `description-placeholder` rule (#35)
 - [@721189](https://github.com/721189): `stb lint --format markdown` (#37)
 - [@attilayener](https://github.com/attilayener): the `name-reserved-word` rule (#40), `stb eval --format markdown` (#41)
+- [@Divodude](https://github.com/Divodude): the `body-empty` rule (#44)
 
 ## Also by me
 

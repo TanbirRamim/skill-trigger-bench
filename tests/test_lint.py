@@ -329,6 +329,15 @@ class LintTests(SkillDirCase):
         self.make_skill("x", "x", GOOD, body="# Instructions\n\n## Details\n")
         self.assertIn("body-empty", rules(self.run_lint()[0]))
 
+    def test_body_comment_only_is_empty(self):
+        self.make_skill("x", "x", GOOD, body="# Usage\n<!-- TODO: write this\nlater -->\n")
+        self.assertIn("body-empty", rules(self.run_lint()[0]))
+
+    def test_hash_lines_that_are_not_headings_count(self):
+        self.make_skill("a", "a", GOOD, body="#!/usr/bin/env bash\n")
+        self.make_skill("b", "b", GOOD, body="# Tags\n#release #deploy\n")
+        self.assertNotIn("body-empty", rules(self.run_lint()[0]))
+
     def test_body_with_instructions_is_clean(self):
         self.make_skill("x", "x", GOOD, body="# Instructions\n\nRun the script and verify output.\n")
         self.assertNotIn("body-empty", rules(self.run_lint()[0]))
