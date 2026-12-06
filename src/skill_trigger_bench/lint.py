@@ -305,10 +305,33 @@ def referenced_files(body: str) -> list[tuple[str, bool]]:
     return out
 
 
+_HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+_ATX_HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]|$)")
+
+
+def _body_is_empty(body: str) -> bool:
+    """True when the body is only blank lines, Markdown headings or HTML comments.
+
+    `#tag` or `#!/bin/sh` aren't headings, so they count as content.
+    """
+    text = _HTML_COMMENT.sub("", body)
+    return not any(line.strip() and not _ATX_HEADING.match(line) for line in text.splitlines())
+
+
 def _check_body(s: Skill, max_lines: int, siblings: list[Path] = ()) -> list[Finding]:
     if s.error and not s.body:
         return []
     f = []
+    if not s.error and _body_is_empty(s.body):
+        f.append(
+            Finding(
+                "body-empty",
+                "warning",
+                s.name,
+                "SKILL.md has no instructions in its body",
+                str(s.path),
+            )
+        )
     n = len(s.body.splitlines())
     if n > max_lines:
         f.append(

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New lint rule `body-empty`: warns when a SKILL.md body is only blank lines, headings or HTML comments (#44, thanks @Divodude). `#tag` and shebang lines still count as content.
 - New lint rule `description-placeholder`: warns when a description still has `TODO`, `TBD`, `FIXME`, `XXX` or lorem ipsum in it (#35, thanks @Shafaq-codes). Only capitalised markers count, so "a todo list" is fine.
 
 ## v0.2.1 (2026-10-23)
