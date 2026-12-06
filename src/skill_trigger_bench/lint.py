@@ -309,6 +309,16 @@ def _check_body(s: Skill, max_lines: int, siblings: list[Path] = ()) -> list[Fin
     if s.error and not s.body:
         return []
     f = []
+    if not s.error and not any(line.strip() and not line.lstrip().startswith("#") for line in s.body.splitlines()):
+        f.append(
+            Finding(
+                "body-empty",
+                "warning",
+                s.name,
+                "SKILL.md has no instructions in its body",
+                str(s.path),
+            )
+        )
     n = len(s.body.splitlines())
     if n > max_lines:
         f.append(
