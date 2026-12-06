@@ -17,7 +17,7 @@ class SkillDirCase(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def make_skill(self, folder, name=None, description=None, body="# Body\n", extra="", raw=None):
+    def make_skill(self, folder, name=None, description=None, body="# Body\n\nFollow these instructions.\n", extra="", raw=None):
         d = self.root / folder
         d.mkdir(parents=True, exist_ok=True)
         if raw is None:
