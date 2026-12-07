@@ -26,6 +26,14 @@ DEFAULT_BUDGET = 15000
 BODY_MAX_LINES = 500
 DEFAULT_OVERLAP = 0.35
 
+# Absolute home-folder paths work only on the author's machine.
+BODY_ABSOLUTE_HOME_PATH_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:/(?:Users|home)/[^/\\\s`<>:\"|?*]+/|"
+    r"[A-Za-z]:[\\/]Users[\\/][^\\/\s`<>:\"|?*]+[\\/])"
+    r"[^\s`<>\"'|?*()\[\]]*",
+    re.I,
+)
+
 WHEN_CUES = re.compile(
     r"\b(use (it |this |this skill )?(when|whenever|for|if|to|on|before|after|during|while)|when(ever)?\b|"
     r"if (the )?(user|you)|trigger(s|ed)?|invoke|load (it )?(when|before|for)|applies to|"
@@ -329,6 +337,17 @@ def _check_body(s: Skill, max_lines: int, siblings: list[Path] = ()) -> list[Fin
                 "warning",
                 s.name,
                 "SKILL.md has no instructions in its body",
+                str(s.path),
+            )
+        )
+    for match in BODY_ABSOLUTE_HOME_PATH_RE.finditer(s.body):
+        path = match.group(0).rstrip(".,;:!")
+        f.append(
+            Finding(
+                "body-absolute-path",
+                "warning",
+                s.name,
+                f"contains absolute home-folder path '{path}'; use a path relative to the skill directory",
                 str(s.path),
             )
         )
