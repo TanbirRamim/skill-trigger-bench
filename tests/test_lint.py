@@ -314,6 +314,35 @@ class LintTests(SkillDirCase):
         )
         self.assertEqual(find_skills(self.root)[0].description, "Summarize CSV files. Use when asked about a CSV.")
 
+
+    def test_body_absolute_unix_home_paths(self):
+        for path in ("/Users/alice/projects/tool/", "/home/bob/work/"):
+            with self.subTest(path=path):
+                self.make_skill("x", "x", GOOD, body=f"Run {path}scripts/run.sh")
+                findings = [f for f in self.run_lint()[0] if f.rule == "body-absolute-path"]
+                self.assertEqual(len(findings), 1)
+                self.assertEqual(findings[0].severity, "warning")
+                self.assertIn(path, findings[0].message)
+                self.root.joinpath("x").rmdir() if False else None
+
+    def test_body_absolute_windows_home_paths(self):
+        for path in (r"C:\Users\alice\projects\", "D:/Users/bob/work/"):
+            with self.subTest(path=path):
+                self.make_skill("x", "x", GOOD, body=f"Run {path}scripts\\run.py")
+                findings = [f for f in self.run_lint()[0] if f.rule == "body-absolute-path"]
+                self.assertEqual(len(findings), 1)
+                self.assertIn(path, findings[0].message)
+
+    def test_body_home_relative_and_system_paths_are_ignored(self):
+        self.make_skill(
+            "x",
+            "x",
+            GOOD,
+            body="Run ~/projects/tool/scripts/run.sh or $HOME/projects/tool. "
+            "System tools live in /usr/local/bin and /tmp/cache.",
+        )
+        self.assertNotIn("body-absolute-path", rules(self.run_lint()[0]))
+
     def test_body_too_long(self):
         self.make_skill("x", "x", GOOD, body="line\n" * 30)
         self.assertIn("body-too-long", rules(self.run_lint(max_lines=20)[0]))
