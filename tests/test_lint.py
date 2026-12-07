@@ -314,19 +314,17 @@ class LintTests(SkillDirCase):
         )
         self.assertEqual(find_skills(self.root)[0].description, "Summarize CSV files. Use when asked about a CSV.")
 
-
     def test_body_absolute_unix_home_paths(self):
-        for path in ("/Users/alice/projects/tool/", "/home/bob/work/"):
+        for path in ("/Users/alice/projects/tool/", "/home/bob/work/", "/Users/james/"):
             with self.subTest(path=path):
                 self.make_skill("x", "x", GOOD, body=f"Run {path}scripts/run.sh")
                 findings = [f for f in self.run_lint()[0] if f.rule == "body-absolute-path"]
                 self.assertEqual(len(findings), 1)
                 self.assertEqual(findings[0].severity, "warning")
                 self.assertIn(path, findings[0].message)
-                self.root.joinpath("x").rmdir() if False else None
 
     def test_body_absolute_windows_home_paths(self):
-        for path in (r"C:\Users\alice\projects\", "D:/Users/bob/work/"):
+        for path in ("C:\\Users\\alice\\", "D:/Users/sam/"):
             with self.subTest(path=path):
                 self.make_skill("x", "x", GOOD, body=f"Run {path}scripts\\run.py")
                 findings = [f for f in self.run_lint()[0] if f.rule == "body-absolute-path"]
