@@ -29,7 +29,8 @@ DEFAULT_OVERLAP = 0.35
 # Absolute home-folder paths work only on the author's machine.
 BODY_ABSOLUTE_HOME_PATH_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:/(?:Users|home)/[^/\\\s`<>:\"|?*]+/|"
-    r"[A-Za-z]:[\\/]Users[\\/][^\\/\s`<>:\"|?*]+[\\/])",
+    r"[A-Za-z]:[\\/]Users[\\/][^\\/\s`<>:\"|?*]+[\\/])"
+    r"[^\s`<>\"'|?*()\[\]]*",
     re.I,
 )
 
