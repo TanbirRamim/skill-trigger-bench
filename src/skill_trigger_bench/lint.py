@@ -341,7 +341,7 @@ def _check_body(s: Skill, max_lines: int, siblings: list[Path] = ()) -> list[Fin
             )
         )
     for match in BODY_ABSOLUTE_HOME_PATH_RE.finditer(s.body):
-        path = match.group(0)
+        path = match.group(0).rstrip(".,;:!")
         f.append(
             Finding(
                 "body-absolute-path",
