@@ -355,6 +355,20 @@ class LintTests(SkillDirCase):
         self.make_skill("x", "x", GOOD, body="Windows example:\n\n```\nscripts\\run.py --fast\n```\n")
         self.assertNotIn("body-backslash-path", rules(self.run_lint()[0]))
 
+    def test_body_backslash_path_in_nested_or_mixed_fences_is_ignored(self):
+        # a shorter or different fence inside a block doesn't close it
+        for body in (
+            "````md\n```\nscripts\\run.py\n```\n````\n",
+            "~~~\n```\nscripts\\run.py\n~~~\n",
+        ):
+            with self.subTest(body=body):
+                self.make_skill("x", "x", GOOD, body=body)
+                self.assertNotIn("body-backslash-path", rules(self.run_lint()[0]))
+
+    def test_body_backslash_path_after_closed_fence_is_reported(self):
+        self.make_skill("x", "x", GOOD, body="```\nok\n```\n\nThen run scripts\\run.py.\n")
+        self.assertIn("body-backslash-path", rules(self.run_lint()[0]))
+
     def test_body_backslash_regex_escapes_are_ignored(self):
         self.make_skill(
             "x",

@@ -323,12 +323,16 @@ def backslash_paths(body: str) -> list[str]:
     extension count, so regex escapes like `\\d+` and `DOMAIN\\user` aren't reported.
     """
     out = []
-    in_fence = False
+    fence = ""  # the opening fence while inside a code block
     for line in body.splitlines():
-        if line.lstrip().startswith(("```", "~~~")):
-            in_fence = not in_fence
+        m = _FENCE_RE.match(line)
+        if fence:
+            # only a run of the same char, at least as long, with nothing after it closes the block
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+                fence = ""
             continue
-        if in_fence:
+        if m:
+            fence = m.group(1)
             continue
         line = BODY_ABSOLUTE_HOME_PATH_RE.sub(" ", line)
         for m in BODY_BACKSLASH_PATH_RE.finditer(line):
@@ -338,6 +342,7 @@ def backslash_paths(body: str) -> list[str]:
     return out
 
 
+_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 _ATX_HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]|$)")
 

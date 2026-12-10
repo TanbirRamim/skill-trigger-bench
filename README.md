@@ -292,6 +292,7 @@ MIT
 - [@721189](https://github.com/721189): `stb lint --format markdown` (#37)
 - [@attilayener](https://github.com/attilayener): the `name-reserved-word` rule (#40), `stb eval --format markdown` (#41)
 - [@Divodude](https://github.com/Divodude): the `body-empty` rule (#44)
+- [@EngAbdalrhman](https://github.com/EngAbdalrhman): the `body-backslash-path` rule (#48)
 - [@Yaswanth-15](https://github.com/Yaswanth-15): the `body-absolute-path` rule (#46)
 
 ## Also by me
