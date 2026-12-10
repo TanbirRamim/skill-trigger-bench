@@ -93,6 +93,7 @@ What it checks:
 | `body-empty` | SKILL.md body has no instructions (only blank lines, headings or HTML comments) |
 | `missing-reference` | a linked file doesn't exist (error), or a bare path like `references/x.md` exists in no installed skill (warning) |
 | `body-absolute-path` | absolute `/Users/<name>/`, `/home/<name>/` or `C:\Users\<name>\` paths in the body (warning); use a skill-relative path instead |
+| `body-backslash-path` | a relative path written with backslashes like `scripts\run.py` in the body, outside code blocks (warning); use forward slashes, which work on every OS |
 
 Here's a real run on my machine, against the public skill packs I have installed
 (Cloudflare's skills, HyperFrames, and the brag, resend and frontend-design plugins):
@@ -291,6 +292,7 @@ MIT
 - [@721189](https://github.com/721189): `stb lint --format markdown` (#37)
 - [@attilayener](https://github.com/attilayener): the `name-reserved-word` rule (#40), `stb eval --format markdown` (#41)
 - [@Divodude](https://github.com/Divodude): the `body-empty` rule (#44)
+- [@EngAbdalrhman](https://github.com/EngAbdalrhman): the `body-backslash-path` rule (#48)
 - [@Yaswanth-15](https://github.com/Yaswanth-15): the `body-absolute-path` rule (#46)
 
 ## Also by me

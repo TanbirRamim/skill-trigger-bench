@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New lint rule `body-backslash-path`: warns when the SKILL.md body points at a relative file with backslashes, like `scripts\run.py`, and suggests the forward-slash path (#48, thanks @EngAbdalrhman). Fenced code blocks, regex escapes and `C:\Users\...` paths (already `body-absolute-path`) are skipped.
 - New lint rule `body-empty`: warns when a SKILL.md body is only blank lines, headings or HTML comments (#44, thanks @Divodude). `#tag` and shebang lines still count as content.
 - New lint rule `description-placeholder`: warns when a description still has `TODO`, `TBD`, `FIXME`, `XXX` or lorem ipsum in it (#35, thanks @Shafaq-codes). Only capitalised markers count, so "a todo list" is fine.
 

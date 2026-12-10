@@ -341,6 +341,49 @@ class LintTests(SkillDirCase):
         )
         self.assertNotIn("body-absolute-path", rules(self.run_lint()[0]))
 
+    def test_body_backslash_path(self):
+        for path in ("scripts\\run.py", "reference\\forms.md", "assets\\img\\logo.png", "..\\shared\\notes.md"):
+            with self.subTest(path=path):
+                self.make_skill("x", "x", GOOD, body=f"Run `{path}` first, then read {path}.")
+                findings = [f for f in self.run_lint()[0] if f.rule == "body-backslash-path"]
+                self.assertEqual(len(findings), 1)
+                self.assertEqual(findings[0].severity, "warning")
+                self.assertIn(path, findings[0].message)
+                self.assertIn(path.replace("\\", "/"), findings[0].message)
+
+    def test_body_backslash_path_in_code_fence_is_ignored(self):
+        self.make_skill("x", "x", GOOD, body="Windows example:\n\n```\nscripts\\run.py --fast\n```\n")
+        self.assertNotIn("body-backslash-path", rules(self.run_lint()[0]))
+
+    def test_body_backslash_path_in_nested_or_mixed_fences_is_ignored(self):
+        # a shorter or different fence inside a block doesn't close it
+        for body in (
+            "````md\n```\nscripts\\run.py\n```\n````\n",
+            "~~~\n```\nscripts\\run.py\n~~~\n",
+        ):
+            with self.subTest(body=body):
+                self.make_skill("x", "x", GOOD, body=body)
+                self.assertNotIn("body-backslash-path", rules(self.run_lint()[0]))
+
+    def test_body_backslash_path_after_closed_fence_is_reported(self):
+        self.make_skill("x", "x", GOOD, body="```\nok\n```\n\nThen run scripts\\run.py.\n")
+        self.assertIn("body-backslash-path", rules(self.run_lint()[0]))
+
+    def test_body_backslash_regex_escapes_are_ignored(self):
+        self.make_skill(
+            "x",
+            "x",
+            GOOD,
+            body="Match versions with `\\d+\\.\\d+` or `(\\w+)\\.md`, and log in as CORP\\alice.",
+        )
+        self.assertNotIn("body-backslash-path", rules(self.run_lint()[0]))
+
+    def test_body_backslash_absolute_home_path_reported_once(self):
+        self.make_skill("x", "x", GOOD, body="Run C:\\Users\\alice\\scripts\\run.py")
+        found = rules(self.run_lint()[0])
+        self.assertIn("body-absolute-path", found)
+        self.assertNotIn("body-backslash-path", found)
+
     def test_body_too_long(self):
         self.make_skill("x", "x", GOOD, body="line\n" * 30)
         self.assertIn("body-too-long", rules(self.run_lint(max_lines=20)[0]))

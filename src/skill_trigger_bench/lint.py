@@ -33,6 +33,9 @@ BODY_ABSOLUTE_HOME_PATH_RE = re.compile(
     r"[^\s`<>\"'|?*()\[\]]*",
     re.I,
 )
+# relative path with backslashes, like scripts\run.py or ..\shared\x.md; not a regex escape (\d+),
+# a Markdown escape (snake\_case) or part of C:\ or \\server
+BODY_BACKSLASH_PATH_RE = re.compile(r"(?<![\w.\\/:$%~-])(?:\.{1,2}[\\/])*[\w-][\w.-]*(?:\\[A-Za-z0-9-][\w.-]*)+")
 
 WHEN_CUES = re.compile(
     r"\b(use (it |this |this skill )?(when|whenever|for|if|to|on|before|after|during|while)|when(ever)?\b|"
@@ -313,6 +316,33 @@ def referenced_files(body: str) -> list[tuple[str, bool]]:
     return out
 
 
+def backslash_paths(body: str) -> list[str]:
+    """Relative file paths written with backslashes (`scripts\\run.py`), outside fenced code blocks.
+
+    Absolute home paths are left to `body-absolute-path`, and only paths that end in a file
+    extension count, so regex escapes like `\\d+` and `DOMAIN\\user` aren't reported.
+    """
+    out = []
+    fence = ""  # the opening fence while inside a code block
+    for line in body.splitlines():
+        m = _FENCE_RE.match(line)
+        if fence:
+            # only a run of the same char, at least as long, with nothing after it closes the block
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+                fence = ""
+            continue
+        if m:
+            fence = m.group(1)
+            continue
+        line = BODY_ABSOLUTE_HOME_PATH_RE.sub(" ", line)
+        for m in BODY_BACKSLASH_PATH_RE.finditer(line):
+            path = m.group(0).rstrip(".,;:!")
+            if re.search(r"\.[A-Za-z0-9]+$", path) and path not in out:
+                out.append(path)
+    return out
+
+
+_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 _ATX_HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]|$)")
 
@@ -348,6 +378,17 @@ def _check_body(s: Skill, max_lines: int, siblings: list[Path] = ()) -> list[Fin
                 "warning",
                 s.name,
                 f"contains absolute home-folder path '{path}'; use a path relative to the skill directory",
+                str(s.path),
+            )
+        )
+    for path in backslash_paths(s.body):
+        fixed = path.replace("\\", "/")
+        f.append(
+            Finding(
+                "body-backslash-path",
+                "warning",
+                s.name,
+                f"uses backslashes in path '{path}'; use forward slashes ('{fixed}') so it works on every OS",
                 str(s.path),
             )
         )
