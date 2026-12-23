@@ -348,7 +348,7 @@ def backslash_paths(body: str) -> list[str]:
             continue
 
         if not indented:
-            in_list = bool(re.match(r"^ {0,3}(?:[-+*]|\d+[.)])\s+", line))
+            in_list = bool(_LIST_ITEM_RE.match(line)) and not _THEMATIC_BREAK_RE.match(line)
 
         can_start_indented_code = False
         line = BODY_ABSOLUTE_HOME_PATH_RE.sub(" ", line)
@@ -360,6 +360,9 @@ def backslash_paths(body: str) -> list[str]:
 
 
 _FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+_LIST_ITEM_RE = re.compile(r"^ {0,3}(?:[-+*]|\d+[.)])\s+")
+# `* * *` or `- - -` would match _LIST_ITEM_RE, but it is a thematic break and ends any list.
+_THEMATIC_BREAK_RE = re.compile(r"^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$")
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 _ATX_HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]|$)")
 

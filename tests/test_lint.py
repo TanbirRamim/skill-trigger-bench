@@ -374,6 +374,13 @@ class LintTests(SkillDirCase):
         self.assertEqual(len(findings), 1)
         self.assertIn("scripts\\run.py", findings[0].message)
 
+    def test_body_backslash_path_in_indented_code_after_thematic_break_is_ignored(self):
+        for rule in ("* * *", "- - -", "***"):
+            with self.subTest(rule=rule):
+                body = f"Intro\n\n{rule}\n\n    scripts\\run.py\n"
+                self.make_skill("x", "x", GOOD, body=body)
+                self.assertNotIn("body-backslash-path", rules(self.run_lint()[0]))
+
     def test_body_backslash_path_in_indented_code_after_fence_is_ignored(self):
         body = "- Example\n\n```\ncode\n```\n\n    scripts\\run.py\n"
         self.make_skill("x", "x", GOOD, body=body)
