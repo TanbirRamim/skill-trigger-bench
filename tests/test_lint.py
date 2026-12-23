@@ -355,6 +355,30 @@ class LintTests(SkillDirCase):
         self.make_skill("x", "x", GOOD, body="Windows example:\n\n```\nscripts\\run.py --fast\n```\n")
         self.assertNotIn("body-backslash-path", rules(self.run_lint()[0]))
 
+    def test_body_backslash_path_in_indented_code_is_ignored(self):
+        for indent in ("    ", "\t"):
+            with self.subTest(indent=indent):
+                body = f"Run it with:\n\n{indent}python scripts\\run.py --fast\n"
+                self.make_skill("x", "x", GOOD, body=body)
+                self.assertNotIn("body-backslash-path", rules(self.run_lint()[0]))
+
+    def test_body_backslash_path_in_list_continuation_is_reported(self):
+        body = "- Run the following command:\n    python scripts\\run.py\n"
+        self.make_skill("x", "x", GOOD, body=body)
+        self.assertIn("body-backslash-path", rules(self.run_lint()[0]))
+
+    def test_body_backslash_path_after_indented_code_is_reported(self):
+        body = "Example:\n\n    python scripts\\example.py\n\nThen run scripts\\run.py.\n"
+        self.make_skill("x", "x", GOOD, body=body)
+        findings = [f for f in self.run_lint()[0] if f.rule == "body-backslash-path"]
+        self.assertEqual(len(findings), 1)
+        self.assertIn("scripts\\run.py", findings[0].message)
+
+    def test_body_backslash_path_in_indented_code_after_fence_is_ignored(self):
+        body = "- Example\n\n```\ncode\n```\n\n    scripts\\run.py\n"
+        self.make_skill("x", "x", GOOD, body=body)
+        self.assertNotIn("body-backslash-path", rules(self.run_lint()[0]))
+
     def test_body_backslash_path_in_nested_or_mixed_fences_is_ignored(self):
         # a shorter or different fence inside a block doesn't close it
         for body in (
