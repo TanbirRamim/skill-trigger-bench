@@ -294,6 +294,7 @@ MIT
 - [@Divodude](https://github.com/Divodude): the `body-empty` rule (#44)
 - [@EngAbdalrhman](https://github.com/EngAbdalrhman): the `body-backslash-path` rule (#48)
 - [@Yaswanth-15](https://github.com/Yaswanth-15): the `body-absolute-path` rule (#46)
+- [@AkshxtP](https://github.com/AkshxtP): `body-backslash-path` skips indented code blocks (#50)
 
 ## Also by me
 

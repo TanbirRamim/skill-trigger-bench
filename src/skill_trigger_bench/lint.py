@@ -317,13 +317,15 @@ def referenced_files(body: str) -> list[tuple[str, bool]]:
 
 
 def backslash_paths(body: str) -> list[str]:
-    """Relative file paths written with backslashes (`scripts\\run.py`), outside fenced code blocks.
+    """Relative file paths written with backslashes (`scripts\\run.py`), outside fenced and indented code blocks.
 
     Absolute home paths are left to `body-absolute-path`, and only paths that end in a file
     extension count, so regex escapes like `\\d+` and `DOMAIN\\user` aren't reported.
     """
     out = []
     fence = ""  # the opening fence while inside a code block
+    can_start_indented_code = True
+    in_list = False
     for line in body.splitlines():
         m = _FENCE_RE.match(line)
         if fence:
@@ -333,7 +335,22 @@ def backslash_paths(body: str) -> list[str]:
             continue
         if m:
             fence = m.group(1)
+            if not line.startswith(" "):
+                in_list = False
             continue
+        if not line.strip():
+            can_start_indented_code = True
+            continue
+
+        indented = line.startswith(("    ", "\t"))
+
+        if indented and can_start_indented_code and not in_list:
+            continue
+
+        if not indented:
+            in_list = bool(_LIST_ITEM_RE.match(line)) and not _THEMATIC_BREAK_RE.match(line)
+
+        can_start_indented_code = False
         line = BODY_ABSOLUTE_HOME_PATH_RE.sub(" ", line)
         for m in BODY_BACKSLASH_PATH_RE.finditer(line):
             path = m.group(0).rstrip(".,;:!")
@@ -343,6 +360,9 @@ def backslash_paths(body: str) -> list[str]:
 
 
 _FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+_LIST_ITEM_RE = re.compile(r"^ {0,3}(?:[-+*]|\d+[.)])\s+")
+# `* * *` or `- - -` would match _LIST_ITEM_RE, but it is a thematic break and ends any list.
+_THEMATIC_BREAK_RE = re.compile(r"^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$")
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 _ATX_HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]|$)")
 
